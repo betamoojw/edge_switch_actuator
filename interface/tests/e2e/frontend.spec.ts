@@ -468,6 +468,95 @@ test('OTA-01 file validation and MD5 upload', async ({ page }) => {
 	await expect(page.getByText('MD5 hash uploaded successfully.', { exact: true })).toBeVisible();
 });
 
+for (const scenario of ['original order', 'reversed order', 'missing', 'duplicate']) {
+	test(`OTA-02 both GitHub entry points select unique OTA asset: ${scenario}`, async ({ page }) => {
+		const stem = 'edge_switch_actuator_waveshare-relay-6ch_0.6.4';
+		const asset = (name: string) => ({
+			name,
+			browser_download_url: `https://github.com/betamoojw/edge_switch_actuator/releases/download/v0.6.4/${name}`
+		});
+		const ota = asset(`${stem}_ota.bin`);
+		let assets = [
+			asset('Edge_S3_Relay_6CH.knxprod'),
+			asset(`${stem}.elf`),
+			ota,
+			asset(`${stem}_ota.md5`),
+			asset(`${stem}_webflash.bin`),
+			asset('edge_switch_actuator_waveshare-relay-6ch-mcp_0.6.4_ota.bin'),
+			asset('edge_switch_actuator_waveshare-relay-6ch_0.6.3_ota.bin'),
+			asset('edge_switch_actuator_waveshare-relay-6ch_0.6.40_ota.bin'),
+			asset(`${stem}_ota.bin.backup`),
+			asset('other_project_waveshare-relay-6ch_0.6.4_ota.bin')
+		];
+		if (scenario === 'reversed order') assets.reverse();
+		if (scenario === 'missing') assets = assets.filter((entry) => entry !== ota);
+		if (scenario === 'duplicate') assets.push({ ...ota });
+		const release = {
+			tag_name: 'v0.6.4',
+			name: 'OTA regression release',
+			html_url: 'https://github.com/betamoojw/edge_switch_actuator/releases/tag/v0.6.4',
+			published_at: '2026-10-10T00:00:00Z',
+			prerelease: false,
+			assets
+		};
+		await page.route('**/rest/features', async (route) => {
+			const response = await route.fetch();
+			await route.fulfill({
+				json: {
+					...(await response.json()),
+					firmware_version: '0.6.3',
+					firmware_built_target: 'waveshare-relay-6ch',
+					download_firmware: true
+				}
+			});
+		});
+		await page.route('https://api.github.com/**', (route) =>
+			route.fulfill({
+				json: route.request().url().endsWith('/latest') ? release : [release]
+			})
+		);
+		const downloads: unknown[] = [];
+		await page.route('**/rest/downloadUpdate', (route) => {
+			downloads.push(route.request().postDataJSON());
+			return route.fulfill({ json: {} });
+		});
+		const rejected = scenario === 'missing' || scenario === 'duplicate';
+		await login(page, 'admin', rejected ? '/system/ui' : '/system/update');
+		if (rejected) {
+			await page.locator('#ui-language').selectOption('zh-CN');
+			await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+			await page.goto('/system/update');
+		}
+		const releaseRow = page.getByRole('row').filter({ hasText: release.name });
+		const indicator = page.getByRole('button').filter({
+			has: page.locator('.badge', { hasText: release.tag_name })
+		});
+		await expect(releaseRow).toBeVisible();
+		if (rejected) {
+			const count = scenario === 'missing' ? 0 : 2;
+			const message = `应有且仅有一个名为 ${ota.name} 的 OTA 固件文件，实际找到 ${count} 个。请手动上传匹配的 OTA 固件或从源代码构建。`;
+			await expect(page.locator('.toast').getByText(message, { exact: true })).toBeVisible();
+			await expect(indicator).toHaveCount(0);
+			await releaseRow.getByRole('button').click();
+			const dialog = page.getByRole('dialog');
+			await expect(dialog.getByRole('heading', { name: '未找到匹配的固件' })).toBeVisible();
+			await expect(dialog.getByText(message, { exact: true })).toBeVisible();
+			await expect(dialog.getByRole('button')).toHaveCount(1);
+			expect(downloads).toEqual([]);
+			return;
+		}
+		for (const entry of [releaseRow.getByRole('button'), indicator]) {
+			await entry.click();
+			await page.getByRole('button', { name: 'Update', exact: true }).click();
+			await expect.poll(() => downloads.length).toBeGreaterThan(0);
+			expect(downloads.shift()).toEqual({ download_url: ota.browser_download_url });
+			await page.reload();
+			await expect(releaseRow).toBeVisible();
+		}
+		expect(downloads).toEqual([]);
+	});
+}
+
 test('LIFE-01 actuator factory reset requires ERASE and invalidates session', async ({
 	page,
 	request

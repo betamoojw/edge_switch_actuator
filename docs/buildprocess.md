@@ -96,9 +96,13 @@ Firmware 0.6.4 fixes the GitHub repository identifier used by the release picker
 The sidebar also links directly to this documentation site. These are source-verified
 changes, not evidence of a live OTA test.
 
-Asset matching still checks `.bin` and a board-name substring, so merged images
-and alternate MCP profiles can also match. Prefer a verified, matching manual
-`_ota.bin` and do not publish ambiguous assets to a release consumed by this picker.
+On `dev`, both GitHub update entry points now require exactly one asset named
+`edge_switch_actuator_<board/environment>_<release version>_ota.bin` (the tag's
+leading `v` is removed). Missing or duplicate matches block the update; asset
+order, merged images and other profiles or versions cannot change the selection.
+Released 0.6.4 still uses substring matching and can select `_webflash.bin`.
+Until the fix is installed, use a verified, matching manual `_ota.bin`.
+This selector fix is not evidence of a live OTA test.
 
 Firmware CI retains `buildRelease/` artifacts for 14 days; it does not create tags
 or GitHub Releases. Publishing this documentation does not flash a device or

@@ -11,6 +11,7 @@
 	import FirmwareUpdateDialog from '$lib/components/FirmwareUpdateDialog.svelte';
 	import { compareVersions } from 'compare-versions';
 	import { onMount } from 'svelte';
+	import { otaAssetErrorMessage, selectOTAAsset } from '$lib/firmware';
 
 	interface Props {
 		update?: boolean;
@@ -19,7 +20,7 @@
 	let { update = $bindable(false) }: Props = $props();
 
 	let firmwareVersion: string = $state('');
-	let firmwareDownloadLink: string;
+	let firmwareDownloadLink: string = '';
 
 	async function getGithubAPI() {
 		const githubUrl = `https://api.github.com/repos/${page.data.github}/releases/latest`;
@@ -39,21 +40,22 @@
 
 			update = false;
 			firmwareVersion = '';
+			firmwareDownloadLink = '';
 
 			if (compareVersions(results.tag_name, page.data.features.firmware_version) === 1) {
-				// iterate over assets and find the correct one
-				for (let i = 0; i < results.assets.length; i++) {
-					// check if the asset is of type *.bin
-					if (
-						results.assets[i].name.includes('.bin') &&
-						results.assets[i].name.includes(page.data.features.firmware_built_target)
-					) {
-						update = true;
-						firmwareVersion = results.tag_name;
-						firmwareDownloadLink = results.assets[i].browser_download_url;
-						notifications.info('Firmware update available.', 5000);
-					}
+				const selection = selectOTAAsset(
+					results.assets,
+					page.data.features.firmware_built_target,
+					results.tag_name
+				);
+				if (!selection.ok) {
+					notifications.error(otaAssetErrorMessage, 5000, selection.params);
+					return;
 				}
+				update = true;
+				firmwareVersion = results.tag_name;
+				firmwareDownloadLink = selection.asset.browser_download_url;
+				notifications.info('Firmware update available.', 5000);
 			}
 		} catch (error) {
 			console.warn(error);

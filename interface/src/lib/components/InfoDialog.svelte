@@ -11,6 +11,7 @@
 		isOpen: boolean;
 		title: string;
 		message: string;
+		messageParams?: Record<string, string | number>;
 		onDismiss: any;
 		dismiss?: any;
 	}
@@ -19,6 +20,7 @@
 		isOpen,
 		title,
 		message,
+		messageParams,
 		onDismiss,
 		dismiss = { label: 'Dismiss', icon: Check }
 	}: Props = $props();
@@ -36,7 +38,7 @@
 		>
 			<h2 class="text-base-content text-start text-2xl font-bold">{$t(title)}</h2>
 			<div class="divider my-2"></div>
-			<p class="text-base-content mb-1 text-start">{$t(message)}</p>
+			<p class="text-base-content mb-1 text-start">{$t(message, messageParams)}</p>
 			<div class="divider my-2"></div>
 			<div class="flex justify-end gap-2">
 				<button

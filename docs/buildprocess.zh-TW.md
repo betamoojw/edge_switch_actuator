@@ -55,7 +55,7 @@ UI 變更偵測僅掃描 `interface/src/`。只改靜態資源、相依套件或
 
 0.6.4 已將 `page.data.github` 改為 `betamoojw/edge_switch_actuator`，移除 `/tree/dev`，並新增文件側欄連結。這些是原始碼核對結果，不是實機 OTA 測試。
 
-檔案挑選仍依 `.bin` 與板型子字串比對，合併映像或 MCP 變體也可能符合。請優先手動使用精確 `_ota.bin`，避免把含混的資產發佈給目前選擇器。韌體 CI 保留產物 14 天，不自動建立 tag 或 GitHub Release；發佈文件不會燒錄裝置或發行韌體。
+`dev` 的兩個 GitHub 更新入口現要求唯一、完整匹配的 `edge_switch_actuator_<板型/環境>_<發行版本>_ota.bin`（移除 tag 開頭的 `v`）。缺失或重複則拒絕更新；資產順序、合併映像、其他環境或版本不會改變選擇。已發行的 0.6.4 仍使用子字串比對，可能選中 `_webflash.bin`；安裝修復前請手動選擇相符的 `_ota.bin`。此選包修復不代表已通過實機 OTA 驗證。韌體 CI 保留產物 14 天，不自動建立 tag 或 GitHub Release；發佈文件不會燒錄裝置或發行韌體。
 
 ## 憑證與原廠設定 { #certificates-and-factory-settings }
 

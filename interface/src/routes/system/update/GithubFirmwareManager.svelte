@@ -20,6 +20,7 @@
 	import InfoDialog from '$lib/components/InfoDialog.svelte';
 	import Check from '~icons/tabler/check';
 	import { telemetry } from '$lib/stores/telemetry';
+	import { otaAssetErrorMessage, selectOTAAsset, type GithubReleaseAsset } from '$lib/firmware';
 
 	async function getGithubAPI() {
 		try {
@@ -56,28 +57,19 @@
 		}
 	}
 
-	function confirmGithubUpdate(assets: any) {
-		let url = '';
-		// iterate over assets and find the correct one
-		for (let i = 0; i < assets.length; i++) {
-			// check if the asset is of type *.bin
-			if (
-				assets[i].name.includes('.bin') &&
-				assets[i].name.includes(page.data.features.firmware_built_target)
-			) {
-				url = assets[i].browser_download_url;
-			}
-		}
-		if (url === '') {
+	function confirmGithubUpdate(assets: GithubReleaseAsset[], tag: string) {
+		const selection = selectOTAAsset(assets, page.data.features.firmware_built_target, tag);
+		if (!selection.ok) {
 			modals.open(InfoDialog as unknown as ModalComponent<any>, {
 				title: 'No matching firmware found',
-				message:
-					'No matching firmware was found for the current device. Upload the firmware manually or build from sources.',
+				message: otaAssetErrorMessage,
+				messageParams: selection.params,
 				dismiss: { label: 'OK', icon: Check },
 				onDismiss: () => modals.close()
 			});
 			return;
 		}
+		const url = selection.asset.browser_download_url;
 		modals.open(ConfirmDialog as unknown as ModalComponent<any>, {
 			title: 'Confirm flashing new firmware to the device',
 			message: 'Are you sure you want to overwrite the existing firmware with a new one?',
@@ -156,7 +148,7 @@
 										<button
 											class="btn btn-ghost btn-circle btn-sm"
 											onclick={() => {
-												confirmGithubUpdate(release.assets);
+												confirmGithubUpdate(release.assets, release.tag_name);
 											}}
 										>
 											<CloudDown class="text-secondary h-6 w-6" />

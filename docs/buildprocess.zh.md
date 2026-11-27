@@ -55,7 +55,7 @@ UI 新鲜度检查只扫描 `interface/src/`。仅修改静态资源、依赖或
 
 0.6.4 将 `page.data.github` 修正为 `betamoojw/edge_switch_actuator`，去掉 `/tree/dev`，并将侧栏链接指向文档。这是源码验证，不是实机 OTA 测试。
 
-文件选择仍按 `.bin` 与板型子串匹配，合并镜像和 MCP 变体也可能入选。优先手动选精确 `_ota.bin`，不要给当前选择器发布易混淆资产。固件 CI 保留产物 14 天，不自动创建 tag 或 GitHub Release；发布文档不会刷设备或发布固件版本。
+`dev` 的两个 GitHub 升级入口现要求唯一、完整匹配的 `edge_switch_actuator_<板型/环境>_<发布版本>_ota.bin`（移除 tag 开头的 `v`）。缺失或重复则拒绝升级；资产顺序、合并镜像、其他环境或版本不会改变选择。已发布的 0.6.4 仍使用子串匹配，可能选中 `_webflash.bin`；安装修复前请手动选择匹配的 `_ota.bin`。此选包修复不代表已通过实机 OTA 验证。固件 CI 保留产物 14 天，不自动创建 tag 或 GitHub Release；发布文档不会刷设备或发布固件版本。
 
 ## 证书与出厂设置 { #certificates-and-factory-settings }
 

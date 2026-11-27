@@ -40,6 +40,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixes
 
+- Both GitHub firmware update entry points now require one exact board/version `_ota.bin` asset; merged webflash images, other profiles and versions are excluded, and missing or duplicate OTA assets block the update.
 - WiFi reconnection issues [#109](https://github.com/theelims/ESP32-sveltekit/issues/109)
 - Blurred toast notifications [#114](https://github.com/theelims/ESP32-sveltekit/issues/114)
 
