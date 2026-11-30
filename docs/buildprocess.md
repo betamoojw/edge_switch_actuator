@@ -49,10 +49,40 @@ python scripts/check_firmware_size.py waveshare-relay-6ch
    including on incremental normal builds. Filesystem-only/clean/erase targets
    do not create release packages.
 
-The embedded-UI freshness check uses timestamps under `interface/src/`. Changes
-only to static assets, dependencies or Vite configuration can be missed. For those
-changes, remove the generated `lib/framework/WWWData.h` before building to force
-regeneration. See the [source review](actuator-source-review.md).
+The UI cache hashes relative paths and file contents under `interface/src/`,
+`static/`, `scripts/`, and `vendor/`, plus npm manifests/settings, frontend
+configuration, and the Modbus reference imported from `docs/`. Tailwind scans
+`interface/src/` only, so tests and simulator files cannot change the production
+CSS. Unchanged builds reuse the bundle and its gzip assets. The hook
+uses `npm ci` only when dependencies need restoring and publishes no success
+stamp if installation, building, or resource generation fails. Release packaging
+revalidates the inputs and generated resources against that build's pre-build
+check before merging and again before replacing exports. The cache under
+`.pio/web-ui/` is not embedded.
+
+On Windows, run `pio run -e waveshare-relay-6ch` for the default embedded
+firmware. For LittleFS, disable `EMBED_WWW` in the build flags, then run
+`pio run -e waveshare-relay-6ch -t buildfs` to build the filesystem image from
+`data/www/`. The filesystem image is separate from the OTA release.
+
+To validate the UI only, without invoking PlatformIO or flashing hardware,
+run these commands in PowerShell from the repository root:
+
+```powershell
+python -m unittest discover -s tests -p test_release_artifacts.py -v
+python scripts\web_ui.py
+python scripts\web_ui.py --check
+Push-Location interface
+npm run test:bundle
+npm run test:e2e:built -- --project=built-chromium --grep OTA-02
+Pop-Location
+```
+
+`--check` compares decompressed embedded JavaScript byte-for-byte with the
+production bundle tested by the browser. Add `--littlefs` to both Python UI
+commands to check the gzipped LittleFS copy instead. The Python tests are fully
+offline; use `$env:npm_config_offline = 'true'` for the real UI build if the
+locked npm dependencies are already cached.
 
 The size checker compares the actual application binary to generated application
 slots. A successful linker estimate alone is insufficient, especially on the

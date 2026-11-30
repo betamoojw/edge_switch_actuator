@@ -1,12 +1,13 @@
 """Package the current PlatformIO firmware without relying on cached exports."""
 
 import hashlib
-from pathlib import Path
 import re
 import shutil
 import subprocess
 import tempfile
+from pathlib import Path
 
+from web_ui import verify_web_ui
 
 RELEASE_NAME = "edge_switch_actuator"
 
@@ -51,7 +52,12 @@ def merge_firmware(env, destination):
 def package_release(source, target, env):
     version, _, environment = build_identity(env)
     stem = f"{RELEASE_NAME}_{environment}_{version}"
-    output = Path(env.subst("$PROJECT_DIR")) / "buildRelease"
+    project = Path(env.subst("$PROJECT_DIR"))
+    proof = env.get("WEB_UI_PROOF")
+    if proof is None:
+        raise RuntimeError("Release packaging requires Web UI resources verified by the PlatformIO pre-build hook")
+    verify_web_ui(project, proof[0], expected=proof)
+    output = project / "buildRelease"
     output.mkdir(parents=True, exist_ok=True)
 
     # Finish all generation before replacing any previously successful release.
@@ -64,6 +70,7 @@ def package_release(source, target, env):
             hashlib.md5(ota.read_bytes()).hexdigest(), encoding="ascii"
         )
         merge_firmware(env, staging / f"{stem}_webflash.bin")
+        verify_web_ui(project, proof[0], expected=proof)
         for artifact in staging.iterdir():
             artifact.replace(output / artifact.name)
     print(f"Release artifacts: {output / stem}*")

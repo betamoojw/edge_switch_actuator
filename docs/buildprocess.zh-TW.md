@@ -33,7 +33,11 @@ python scripts/check_firmware_size.py waveshare-relay-6ch
 4. 掛鉤分別將符號、合併映像、OTA 存至 `build/elf/`、`build/merged/`、`build/release/`。
 5. `scripts/package_release.py` 封裝本次輸出至 `buildRelease/`，一般增量編譯也執行；檔案系統專用、clean、erase 目標不封裝。
 
-UI 變更偵測僅掃描 `interface/src/`。只改靜態資源、相依套件或 Vite 設定可能不重建；遇此情況，先刪除產生的 `lib/framework/WWWData.h` 再編譯。大小檢查以實際映像與應用分割區比較，不能只信連結器估算；使用 LTO 的 `esp32dev`、`esp32-wt32-eth01` 特別需要確認。
+UI 快取以相對路徑及檔案內容計算 SHA-256，涵蓋 `interface/src/`、`static/`、`scripts/`、`vendor/`、npm 清單與設定、前端設定，以及從 `docs/` 匯入的 Modbus 參考文件。Tailwind 只掃描 `interface/src/`，測試與模擬器檔案不會影響正式 CSS。輸入未變且產物正確時重用 Bundle 與壓縮資源；只在需要還原相依套件時執行 `npm ci`。安裝、建置或壓縮失敗不會留下本次成功紀錄。發行封裝會在合併映像前及替換發行檔案前再次核對本次預先建置的輸入與產物。`.pio/web-ui/` 的紀錄不會嵌入韌體。
+
+在 Windows 上可執行 `pio run -e waveshare-relay-6ch` 編譯預設嵌入式韌體。使用 LittleFS 時，先從編譯旗標停用 `EMBED_WWW`，再執行 `pio run -e waveshare-relay-6ch -t buildfs`，從 `data/www/` 產生獨立的檔案系統映像；OTA 發行包不含此映像。不需編譯韌體即可執行的 UI 驗證，請參考[驗證指令](buildprocess.md#build-flow)。
+
+大小檢查以實際映像與應用分割區比較，不能只信連結器估算；使用 LTO 的 `esp32dev`、`esp32-wt32-eth01` 特別需要確認。
 
 ## 韌體輸出檔案 { #firmware-build-and-release-artifacts }
 

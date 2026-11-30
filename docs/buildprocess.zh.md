@@ -33,7 +33,25 @@ python scripts/check_firmware_size.py waveshare-relay-6ch
 4. 钩子将符号、合并镜像、OTA 分别归档到 `build/elf/`、`build/merged/`、`build/release/`。
 5. `scripts/package_release.py` 将本次输出打包至 `buildRelease/`，普通增量构建也会执行；仅文件系统、clean、erase 目标不打包。
 
-UI 新鲜度检查只扫描 `interface/src/`。仅修改静态资源、依赖或 Vite 配置可能漏构建；此时删除生成的 `lib/framework/WWWData.h` 再构建。大小检查使用实际二进制与应用槽位，链接估算不能代替；启用 LTO 的 `esp32dev`、`esp32-wt32-eth01` 尤其要检查。
+UI 缓存按相对路径和文件内容计算 SHA-256，覆盖 `interface/src/`、`static/`、`scripts/`、`vendor/`、npm 清单和设置、前端配置，以及从 `docs/` 导入的 Modbus 参考文档。Tailwind 只扫描 `interface/src/`，测试和模拟器文件不会影响生产 CSS。输入不变且产物完好时复用 Bundle 和压缩资源；仅在需要恢复依赖时运行 `npm ci`。安装、构建或压缩失败不会留下本次成功记录。发布打包会在合并镜像前以及替换发布文件前复核本次预构建的输入与产物。`.pio/web-ui/` 中的记录不进入固件。
+
+Windows 下用 `pio run -e waveshare-relay-6ch` 构建默认嵌入式固件。使用 LittleFS 时，先在构建标志中禁用 `EMBED_WWW`，再运行 `pio run -e waveshare-relay-6ch -t buildfs`，从 `data/www/` 生成独立的文件系统镜像；它不包含在 OTA 发布包中。
+
+在仓库根目录用 PowerShell 验证 UI，无需编译固件或刷写：
+
+```powershell
+python -m unittest discover -s tests -p test_release_artifacts.py -v
+python scripts\web_ui.py
+python scripts\web_ui.py --check
+Push-Location interface
+npm run test:bundle
+npm run test:e2e:built -- --project=built-chromium --grep OTA-02
+Pop-Location
+```
+
+`--check` 将嵌入的 JavaScript 解压，与浏览器测试所用的生产 Bundle 逐字节比对。两条 UI 命令都加 `--littlefs` 可改为验证 LittleFS 资源。Python 单测完全离线；实际构建若已缓存锁定依赖，可先设 `$env:npm_config_offline = 'true'`。
+
+大小检查使用实际二进制与应用槽位，链接估算不能代替；启用 LTO 的 `esp32dev`、`esp32-wt32-eth01` 尤其要检查。
 
 ## 固件产物 { #firmware-build-and-release-artifacts }
 
