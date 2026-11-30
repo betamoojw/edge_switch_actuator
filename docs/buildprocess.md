@@ -55,7 +55,8 @@ configuration, and the Modbus reference imported from `docs/`. Tailwind scans
 `interface/src/` only, so tests and simulator files cannot change the production
 CSS. Unchanged builds reuse the bundle and its gzip assets. The hook
 uses `npm ci` only when dependencies need restoring and publishes no success
-stamp if installation, building, or resource generation fails. Release packaging
+stamp if installation, building, or resource generation fails. Both `index.html`
+and `bundle.js` must exist and be nonempty. Release packaging
 revalidates the inputs and generated resources against that build's pre-build
 check before merging and again before replacing exports. The cache under
 `.pio/web-ui/` is not embedded.

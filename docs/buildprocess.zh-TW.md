@@ -35,6 +35,8 @@ python scripts/check_firmware_size.py waveshare-relay-6ch
 
 UI 快取以相對路徑及檔案內容計算 SHA-256，涵蓋 `interface/src/`、`static/`、`scripts/`、`vendor/`、npm 清單與設定、前端設定，以及從 `docs/` 匯入的 Modbus 參考文件。Tailwind 只掃描 `interface/src/`，測試與模擬器檔案不會影響正式 CSS。輸入未變且產物正確時重用 Bundle 與壓縮資源；只在需要還原相依套件時執行 `npm ci`。安裝、建置或壓縮失敗不會留下本次成功紀錄。發行封裝會在合併映像前及替換發行檔案前再次核對本次預先建置的輸入與產物。`.pio/web-ui/` 的紀錄不會嵌入韌體。
 
+`index.html` 和 `bundle.js` 必須存在且非空，否則不會產生或封裝 Web 資源。
+
 在 Windows 上可執行 `pio run -e waveshare-relay-6ch` 編譯預設嵌入式韌體。使用 LittleFS 時，先從編譯旗標停用 `EMBED_WWW`，再執行 `pio run -e waveshare-relay-6ch -t buildfs`，從 `data/www/` 產生獨立的檔案系統映像；OTA 發行包不含此映像。不需編譯韌體即可執行的 UI 驗證，請參考[驗證指令](buildprocess.md#build-flow)。
 
 大小檢查以實際映像與應用分割區比較，不能只信連結器估算；使用 LTO 的 `esp32dev`、`esp32-wt32-eth01` 特別需要確認。

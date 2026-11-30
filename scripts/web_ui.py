@@ -83,11 +83,18 @@ def output_digest(path):
     return None
 
 
+def frontend_digest(build):
+    entries = (build / "index.html", build / BUNDLE)
+    if not all(path.is_file() and path.stat().st_size > 0 for path in entries):
+        return None
+    return output_digest(build)
+
+
 def build_frontend(root, state, deps_digest, inputs):
     interface = root / "interface"
     build = interface / "build"
     stamp = state / "build.json"
-    bundle = output_digest(build) if (build / "index.html").is_file() else None
+    bundle = frontend_digest(build)
     if bundle and read_stamp(stamp) == [inputs, bundle]:
         return bundle
 
@@ -104,11 +111,11 @@ def build_frontend(root, state, deps_digest, inputs):
     elif build.exists():
         build.unlink()
     run_npm(interface, "run", "build")
-    if not (build / "index.html").is_file() or not (build / BUNDLE).is_file():
-        raise RuntimeError("Frontend build did not generate index.html and bundle.js")
+    bundle = frontend_digest(build)
+    if bundle is None:
+        raise RuntimeError("Frontend build did not generate nonempty index.html and bundle.js")
     if input_fingerprints(root)[1] != inputs:
         raise RuntimeError("Frontend inputs changed during the build; retry the build")
-    bundle = output_digest(build)
     write_stamp(stamp, [inputs, bundle])
     return bundle
 
@@ -193,7 +200,7 @@ def verify_web_ui(root, embed, expected=None):
     """Reject stale resources; packaging must also match its invocation's prebuild proof."""
     state = root / ".pio/web-ui"
     _, inputs = input_fingerprints(root)
-    bundle = output_digest(root / "interface/build")
+    bundle = frontend_digest(root / "interface/build")
     output, stamp_name, _ = deployment(root, embed)
     digest = output_digest(output)
     proof = (embed, inputs, bundle, digest)

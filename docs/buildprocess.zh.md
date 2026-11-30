@@ -35,6 +35,8 @@ python scripts/check_firmware_size.py waveshare-relay-6ch
 
 UI 缓存按相对路径和文件内容计算 SHA-256，覆盖 `interface/src/`、`static/`、`scripts/`、`vendor/`、npm 清单和设置、前端配置，以及从 `docs/` 导入的 Modbus 参考文档。Tailwind 只扫描 `interface/src/`，测试和模拟器文件不会影响生产 CSS。输入不变且产物完好时复用 Bundle 和压缩资源；仅在需要恢复依赖时运行 `npm ci`。安装、构建或压缩失败不会留下本次成功记录。发布打包会在合并镜像前以及替换发布文件前复核本次预构建的输入与产物。`.pio/web-ui/` 中的记录不进入固件。
 
+`index.html` 和 `bundle.js` 必须存在且非空，否则不会生成或打包 Web 资源。
+
 Windows 下用 `pio run -e waveshare-relay-6ch` 构建默认嵌入式固件。使用 LittleFS 时，先在构建标志中禁用 `EMBED_WWW`，再运行 `pio run -e waveshare-relay-6ch -t buildfs`，从 `data/www/` 生成独立的文件系统镜像；它不包含在 OTA 发布包中。
 
 在仓库根目录用 PowerShell 验证 UI，无需编译固件或刷写：

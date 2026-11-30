@@ -134,6 +134,30 @@ class WebUITests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "stale or damaged"):
             verify_web_ui(self.root, True)
 
+    def test_build_that_produces_empty_entry_files_preserves_previous_resources(self):
+        for name, embed, deployed in (
+            ("index.html", True, self.header),
+            (BUNDLE, False, self.root / "data/www" / (BUNDLE + ".gz")),
+        ):
+            with self.subTest(name=name):
+                prepare_web_ui(self.root, embed)
+                previous = deployed.read_bytes()
+                self.write_input("src/app.ts", name)
+
+                def build_with_empty_file(interface, *args):
+                    build_stub(interface, *args)
+                    if args == ("run", "build"):
+                        (interface / "build" / name).write_bytes(b"")
+
+                with patch("web_ui.run_npm", side_effect=build_with_empty_file):
+                    with self.assertRaisesRegex(RuntimeError, "did not generate nonempty"):
+                        prepare_web_ui(self.root, embed)
+                self.assertEqual(deployed.read_bytes(), previous)
+                with self.assertRaisesRegex(RuntimeError, "stale or damaged"):
+                    verify_web_ui(self.root, embed)
+                prepare_web_ui(self.root, embed)
+                verify_deployed_bundle(self.root, embed)
+
 
 class BuildEnvironment(dict):
     def __init__(self, root):
