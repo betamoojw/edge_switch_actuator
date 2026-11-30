@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.6.5] - 2026-11-30
+
+- Both GitHub firmware update entry points require one exact board/version `_ota.bin` asset. Missing or duplicate assets block the update with a localized message.
+- Track frontend build inputs and generated resources by content, and reject stale, damaged, or empty UI output before packaging firmware.
+
 ## [0.6.4] - 2026-10-10
 
 - Fix GitHub release-list and latest-release requests by using the repository slug without a branch path.
@@ -40,7 +45,6 @@ All notable changes to this project will be documented in this file.
 
 ### Fixes
 
-- Both GitHub firmware update entry points now require one exact board/version `_ota.bin` asset; merged webflash images, other profiles and versions are excluded, and missing or duplicate OTA assets block the update.
 - WiFi reconnection issues [#109](https://github.com/theelims/ESP32-sveltekit/issues/109)
 - Blurred toast notifications [#114](https://github.com/theelims/ESP32-sveltekit/issues/114)
 

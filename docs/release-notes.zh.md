@@ -1,8 +1,15 @@
 # 当前版本与文档基线
 
-审查日期：**2026 年 10 月 11 日**；`dev` 提交：[`bf8cb12`](https://github.com/betamoojw/edge_switch_actuator/tree/bf8cb12ab9ada4337751968332c7d5e17e056ccc)。`platformio.ini` 中的 `APP_VERSION` 为 **0.6.4**。这里描述源码变化，不表示现场设备已运行该镜像。
+## 固件 0.6.5 { #firmware-065 }
+
+- 两个 GitHub 升级入口只选择板型与发布版本完全匹配的唯一 `_ota.bin`。
+- Web UI 增量构建校验输入和生成资源，发布打包前会再次复核。
+- 从 0.6.4 升级时，请手动上传匹配的 `_ota.bin`：旧界面仍可能选中首次刷机镜像。
+- 首次刷机请从发布页的 WebFlash ZIP 解压 `_webflash.bin`，不要通过 OTA 界面上传该镜像。
 
 ## 固件 0.6.4 { #firmware-064 }
+
+审查日期：**2026 年 10 月 11 日**；`dev` 提交：[`bf8cb12`](https://github.com/betamoojw/edge_switch_actuator/tree/bf8cb12ab9ada4337751968332c7d5e17e056ccc)。该提交的 `APP_VERSION` 为 **0.6.4**，不代表现场设备已运行该镜像。
 
 - GitHub 仓库标识改为 `betamoojw/edge_switch_actuator`。去掉 `/tree/dev` 后，更新界面可构造正确的发布 API 地址。
 - 侧栏用 **Project website** 替换 Discord 链接，指向本 GitHub Pages 文档。
@@ -13,7 +20,7 @@
 
 ## 已知限制与证据 { #remaining-limits-and-evidence }
 
-发布选择器仍按 `.bin` 和板型名称子串匹配文件，可能选中合并镜像或相近板型。请手动选择完全匹配的 `_ota.bin`。修复 URL 不代表文件选择已安全，也不能证明实机升级成功。
+0.6.4 的发布选择器按 `.bin` 和板型名称子串匹配文件，可能选中合并镜像或相近板型。请手动选择完全匹配的 `_ota.bin`。修复 URL 不代表文件选择已安全，也不能证明实机升级成功。
 
 `media/live/` 英语界面截图拍摄于 **2026 年 10 月 10 日，版本 0.6.3**，侧栏与 0.6.4 不同。用户提供的 KNX 图片未确认固件版本。本次文档工作没有操作继电器、指示灯、重启、复位、升级或修改配置。
 

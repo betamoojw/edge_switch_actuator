@@ -2,7 +2,7 @@
 
 ## 工具链与目标 { #toolchain-and-targets }
 
-使用 Python 3.11+、Node.js 24，安装 `requirements-dev.txt`，在 `interface/` 执行 `npm ci`。[入门](gettingstarted.md)提供完整步骤。`platformio.ini` 固定 pioarduino `55.03.312-1`，框架为 Arduino，核心目录 `.pio/network-platformio`；`APP_VERSION` 当前为 **0.6.4**。
+使用 Python 3.11+、Node.js 24，安装 `requirements-dev.txt`，在 `interface/` 执行 `npm ci`。[入门](gettingstarted.md)提供完整步骤。`platformio.ini` 固定 pioarduino `55.03.312-1`，框架为 Arduino，核心目录 `.pio/network-platformio`；`APP_VERSION` 当前为 **0.6.5**。
 
 | 环境 | 用途 |
 | --- | --- |
@@ -75,7 +75,7 @@ Pop-Location
 
 0.6.4 将 `page.data.github` 修正为 `betamoojw/edge_switch_actuator`，去掉 `/tree/dev`，并将侧栏链接指向文档。这是源码验证，不是实机 OTA 测试。
 
-`dev` 的两个 GitHub 升级入口现要求唯一、完整匹配的 `edge_switch_actuator_<板型/环境>_<发布版本>_ota.bin`（移除 tag 开头的 `v`）。缺失或重复则拒绝升级；资产顺序、合并镜像、其他环境或版本不会改变选择。已发布的 0.6.4 仍使用子串匹配，可能选中 `_webflash.bin`；安装修复前请手动选择匹配的 `_ota.bin`。此选包修复不代表已通过实机 OTA 验证。固件 CI 保留产物 14 天，不自动创建 tag 或 GitHub Release；发布文档不会刷设备或发布固件版本。
+从 0.6.5 起，两个 GitHub 升级入口要求唯一、完整匹配的 `edge_switch_actuator_<板型/环境>_<发布版本>_ota.bin`（移除 tag 开头的 `v`）。缺失或重复则拒绝升级；资产顺序、合并镜像、其他环境或版本不会改变选择。已发布的 0.6.4 仍使用子串匹配，可能选中 `_webflash.bin`；安装修复前请手动选择匹配的 `_ota.bin`。此选包修复不代表已通过实机 OTA 验证。固件 CI 保留产物 14 天，不自动创建 tag 或 GitHub Release；发布文档不会刷设备或发布固件版本。
 
 ## 证书与出厂设置 { #certificates-and-factory-settings }
 

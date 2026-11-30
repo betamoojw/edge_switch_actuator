@@ -5,7 +5,7 @@
 Use Python 3.11+ and Node.js 24. Install `requirements-dev.txt` and run `npm ci`
 in `interface/`; see [getting started](gettingstarted.md). `platformio.ini`
 pins the pioarduino platform to `55.03.312-1`, uses Arduino, and isolates its core
-under `.pio/network-platformio`. Firmware `APP_VERSION` is currently `0.6.4`.
+under `.pio/network-platformio`. Firmware `APP_VERSION` is currently `0.6.5`.
 
 | Environment | Application / purpose |
 | --- | --- |
@@ -127,7 +127,7 @@ Firmware 0.6.4 fixes the GitHub repository identifier used by the release picker
 The sidebar also links directly to this documentation site. These are source-verified
 changes, not evidence of a live OTA test.
 
-On `dev`, both GitHub update entry points now require exactly one asset named
+Starting with 0.6.5, both GitHub update entry points require exactly one asset named
 `edge_switch_actuator_<board/environment>_<release version>_ota.bin` (the tag's
 leading `v` is removed). Missing or duplicate matches block the update; asset
 order, merged images and other profiles or versions cannot change the selection.

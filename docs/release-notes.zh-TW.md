@@ -1,8 +1,15 @@
 # 目前版本與文件基準
 
-審查日期為 **2026 年 10 月 11 日**，`dev` 提交為 [`bf8cb12`](https://github.com/betamoojw/edge_switch_actuator/tree/bf8cb12ab9ada4337751968332c7d5e17e056ccc)。`platformio.ini` 的 `APP_VERSION` 已設定為 **0.6.4**。以下依原始碼說明變更，不表示現場裝置已更新至此版本。
+## 韌體 0.6.5 { #firmware-065 }
+
+- 兩個 GitHub 更新入口只會選擇板型與發行版本完全相符的唯一 `_ota.bin`。
+- Web UI 增量建置會驗證輸入和產出，發行封裝前會再次核對。
+- 從 0.6.4 更新時，請手動上傳相符的 `_ota.bin`：舊介面仍可能選中首次燒錄映像。
+- 首次燒錄請從發行頁的 WebFlash ZIP 解壓縮 `_webflash.bin`，不要透過 OTA 介面上傳此映像。
 
 ## 韌體 0.6.4 { #firmware-064 }
+
+審查日期為 **2026 年 10 月 11 日**，`dev` 提交為 [`bf8cb12`](https://github.com/betamoojw/edge_switch_actuator/tree/bf8cb12ab9ada4337751968332c7d5e17e056ccc)。該提交的 `APP_VERSION` 為 **0.6.4**，不表示現場裝置已更新至此版本。
 
 - GitHub 儲存庫識別值改為 `betamoojw/edge_switch_actuator`；移除 `/tree/dev`，修正更新介面組成的發行版本 API 網址。
 - 側邊欄以 **Project website** 取代 Discord 連結，導向這個 GitHub Pages 文件網站。
@@ -13,7 +20,7 @@
 
 ## 仍待處理的限制與證據 { #remaining-limits-and-evidence }
 
-發行版本選擇器仍以 `.bin` 與板型名稱子字串比對，可能納入合併映像檔或近似板型。請手動選用完全相符的 `_ota.bin`。網址修正不能證明檔案挑選安全，也不能當作實機更新成功的依據。
+0.6.4 的發行版本選擇器以 `.bin` 與板型名稱子字串比對，可能納入合併映像檔或近似板型。請手動選用完全相符的 `_ota.bin`。網址修正不能證明檔案挑選安全，也不能當作實機更新成功的依據。
 
 `media/live/` 是 **2026 年 10 月 10 日擷取的 0.6.3 英文介面**，側邊欄與 0.6.4 已不同。使用者提供的 KNX 截圖尚未確認韌體版本。本次文件更新未操作繼電器或指示燈，也未重新啟動、重設、更新韌體或變更設定。
 

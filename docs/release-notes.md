@@ -1,11 +1,18 @@
 # Current release and documentation baseline
 
-Reviewed on **11 October 2026** at `dev` commit
-[`bf8cb12`](https://github.com/betamoojw/edge_switch_actuator/tree/bf8cb12ab9ada4337751968332c7d5e17e056ccc).
-`platformio.ini` sets `APP_VERSION` to **0.6.4**. This page describes source changes;
-it does not assert that a connected device runs this image.
+## Firmware 0.6.5
+
+- Both GitHub update entry points select only the uniquely matching board and release version `_ota.bin`.
+- Incremental Web UI builds validate inputs and generated assets before the firmware release is packaged.
+- When upgrading from 0.6.4, manually upload the matching `_ota.bin`: the older UI can still select the initial-flash image.
+- For initial flash, extract `_webflash.bin` from the release's WebFlash ZIP. Do not upload it through the OTA interface.
 
 ## Firmware 0.6.4
+
+Reviewed on **11 October 2026** at `dev` commit
+[`bf8cb12`](https://github.com/betamoojw/edge_switch_actuator/tree/bf8cb12ab9ada4337751968332c7d5e17e056ccc).
+That commit set `APP_VERSION` to **0.6.4**. This does not identify the image
+running on any connected device.
 
 - The shared GitHub repository identifier is now `betamoojw/edge_switch_actuator`.
   Removing `/tree/dev` fixes the release API URL constructed by the update UI.
@@ -23,7 +30,7 @@ KNX, MQTT or MCP behavior. Existing behavior is explained in the relevant guides
 
 ## Remaining limits and evidence
 
-The release picker still matches assets by `.bin` and a board-name substring;
+The 0.6.4 release picker matches assets by `.bin` and a board-name substring;
 merged images and related build profiles can match. Use the exact manual OTA
 image until selection is made precise. A corrected URL is not proof of safe
 artifact selection or of a successful live update.
